@@ -60,6 +60,8 @@ cd linux-doctor
 
 Le README de chaque scénario contient le ticket, l'impact business, les enjeux de l'intervention, des indices, la démarche commentée, la comparaison avec les autres réparations possibles et ce qu'il faut mettre en place en prod pour que l'incident ne revienne pas. Ne lis pas `break.sh` avant d'avoir joué : c'est lui qui crée la panne.
 
+La suite du défi est dans [linux-checkup](https://github.com/Adieali/linux-checkup) : une plateforme Debian montée avec Ansible, où la section « En prod » de chaque scénario devient un réglage vérifié, une alerte Prometheus testée quand la panne peut s'annoncer, et un runbook par alerte.
+
 ## Bon à savoir
 
 Le conteneur tourne avec `--privileged` : systemd en a besoin sous Docker, et les scénarios montent des systèmes de fichiers. C'est un labo, lance-le sur ton poste et pas sur un serveur partagé.
