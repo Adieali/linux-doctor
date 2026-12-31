@@ -7,6 +7,8 @@
 # stop-writes-on-bgsave-error fait refuser toute écriture : MISCONF.
 # Fausses pistes : vm.overcommit_memory (le fork réussit), le disque (à moitié vide).
 set -euo pipefail
+# set -e sort sans un mot : dire où, pour lire un échec dans le journal de la CI.
+trap 'echo "break.sh 14 : arrêt ligne $LINENO, code $?" >&2' ERR
 
 r() { redis-cli "$@"; }
 
@@ -80,4 +82,8 @@ for _ in {1..8}; do
   wait
   if r set controle 1 2>&1 | grep -q MISCONF; then exit 0; fi
 done
+# Affiché à l'abandon seulement : avant, ce serait donner la cause au joueur.
+echo "break.sh 14 : pas de MISCONF après 8 essais (dernier BGSAVE : $(persistance rdb_last_bgsave_status || true)," \
+  "relances de Redis : $(systemctl show -P NRestarts redis-server)," \
+  "tués par l'OOM killer : $(sed -n 's/^oom_kill //p' /sys/fs/cgroup/system.slice/redis-server.service/memory.events || true))" >&2
 exit 1

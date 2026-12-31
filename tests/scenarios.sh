@@ -37,7 +37,12 @@ for n in "${nums[@]}"; do
   dirs=(scenarios/"$n"-*/)
   dir=${dirs[0]%/}
   echo "=== $dir"
-  ./doctor start "$n" </dev/null >/dev/null
+  # Une préparation peut échouer sans que le scénario soit en cause (14 : l'OOM killer du runner) : un second essai,
+  # sur un serveur neuf. Le check et la solution, eux, n'ont qu'une chance.
+  if ! ./doctor start "$n" </dev/null >/dev/null; then
+    echo "Préparation du scénario $n en échec, second essai"
+    ./doctor start "$n" </dev/null >/dev/null
+  fi
   if ./doctor check "$n"; then
     echo "ÉCHEC $n : le check accepte le serveur en panne"
     exit 1
